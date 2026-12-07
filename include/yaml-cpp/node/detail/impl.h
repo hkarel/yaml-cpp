@@ -76,7 +76,7 @@ struct remove_idx<
     } else {
       sequence.erase(sequence.begin() + key);
       if (seqSize > key) {
-          --seqSize;
+        --seqSize;
       }
       return true;
     }
@@ -105,11 +105,17 @@ inline bool node::equals(const T& rhs) {
 }
 
 inline bool node::equals(const char* rhs) {
-  std::string lhs;
-  if (convert<std::string>::decode(Node(node_ptr(this)), lhs)) {
-    return lhs == rhs;
+  if (type() != NodeType::Scalar) {
+    return false;
   }
-  return false;
+  return scalar() == rhs;
+}
+
+inline bool node::equals(const std::string& rhs) {
+  if (type() != NodeType::Scalar) {
+    return false;
+  }
+  return scalar() == rhs;
 }
 
 // indexing
@@ -224,7 +230,7 @@ inline node_ptr node_data::convert_to_node(const T& rhs) {
   value.EnsureNodeExists();
   return value.m_pNode;
 }
-}
-}
+}  // namespace detail
+}  // namespace YAML
 
 #endif  // NODE_DETAIL_IMPL_H_62B23520_7C8E_11DE_8A39_0800200C9A66

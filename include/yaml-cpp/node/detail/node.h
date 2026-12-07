@@ -15,8 +15,9 @@
 #include "yaml-cpp/node/detail/node_ref.h"
 #include "yaml-cpp/node/ptr.h"
 #include "yaml-cpp/node/type.h"
-#include <set>
+
 #include <atomic>
+#include <set>
 
 namespace YAML {
 namespace detail {
@@ -50,6 +51,7 @@ class node : public clife_base {
   template <typename T>
   bool equals(const T& rhs);
   bool equals(const char* rhs);
+  bool equals(const std::string& rhs);
 
   void mark_defined();
   void add_dependency(const node::ptr& rhs);
