@@ -117,6 +117,7 @@ void NodeBuilder::Pop() {
     assert(!m_keys.empty());
     PushedKey& key = m_keys.back();
     if (key.second) {
+      CheckUniqueKey(collection, key.first);
       collection->insert(key.first, node);
       m_keys.pop_back();
     } else {
