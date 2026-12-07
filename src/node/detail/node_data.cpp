@@ -204,7 +204,8 @@ void node_data::insert(const node_ptr& key, const node_ptr& value) {
       throw BadSubscript(m_mark, key);
   }
 
-  insert_map_pair(key, value);
+  // NodeBuilder, the only caller, checks for duplicate keys.
+  insert_map_pair(key, value, true);
 }
 
 // indexing
@@ -341,7 +342,7 @@ void node_data::convert_sequence_to_map() {
 
     node_ptr key {node_ptr::create()};
     key->set_scalar(stream.str());
-    insert_map_pair(key, m_sequence[i]);
+    insert_map_pair(key, m_sequence[i], true);  // index keys are unique
   }
 
   reset_sequence();

@@ -14,7 +14,8 @@ NodeBuilder::NodeBuilder()
       m_stack{},
       m_anchors{},
       m_keys{},
-      m_mapDepth(0) {
+      m_mapDepth(0),
+      m_mapKeys{} {
   m_anchors.push_back(nullptr);  // since the anchors start at 1
 }
 
@@ -66,11 +67,16 @@ void NodeBuilder::OnMapStart(const Mark& mark, const std::string& tag,
   node->set_tag(tag);
   node->set_style(style);
   m_mapDepth++;
+  if (m_mapKeys.size() < m_mapDepth)
+    m_mapKeys.emplace_back();
 }
 
 void NodeBuilder::OnMapEnd() {
   assert(m_mapDepth > 0);
   m_mapDepth--;
+  std::unordered_set<std::string>& keys = m_mapKeys[m_mapDepth];
+  if (!keys.empty())
+    std::unordered_set<std::string>().swap(keys);
   Pop();
 }
 
@@ -127,5 +133,15 @@ void NodeBuilder::RegisterAnchor(anchor_t anchor, const detail::node_ptr& node) 
     assert(anchor == m_anchors.size());
     m_anchors.push_back(node);
   }
+}
+
+void NodeBuilder::CheckUniqueKey(
+                    const detail::node_ptr& map, const detail::node_ptr& key) {
+  const std::string& scalar = key->scalar();
+  if (scalar.empty())
+    return;
+
+  if (!m_mapKeys[m_mapDepth - 1].insert(scalar).second)
+    throw NonUniqueMapKey(map->mark(), key);
 }
 }  // namespace YAML

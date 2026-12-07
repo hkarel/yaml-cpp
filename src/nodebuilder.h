@@ -7,7 +7,9 @@
 #pragma once
 #endif
 
+#include <string>
 #include <vector>
+#include <unordered_set>
 
 #include "yaml-cpp/anchor.h"
 #include "yaml-cpp/emitterstyle.h"
@@ -27,11 +29,13 @@ class Node;
 class NodeBuilder : public EventHandler {
  public:
   NodeBuilder();
+  ~NodeBuilder() = default;
+
   NodeBuilder(const NodeBuilder&) = delete;
   NodeBuilder(NodeBuilder&&) = delete;
+
   NodeBuilder& operator=(const NodeBuilder&) = delete;
   NodeBuilder& operator=(NodeBuilder&&) = delete;
-  ~NodeBuilder() = default;
 
   Node Root();
 
@@ -56,6 +60,7 @@ class NodeBuilder : public EventHandler {
   void Push(const detail::node_ptr& node);
   void Pop();
   void RegisterAnchor(anchor_t anchor, const detail::node_ptr& node);
+  void CheckUniqueKey(const detail::node_ptr& map, const detail::node_ptr& key);
 
  private:
   detail::node_ptr m_pRoot;
@@ -67,6 +72,9 @@ class NodeBuilder : public EventHandler {
   using PushedKey = std::pair<detail::node_ptr, bool>;
   std::vector<PushedKey> m_keys;
   std::size_t m_mapDepth;
+
+  // Scalar keys of each open map, indexed by depth.
+  std::vector<std::unordered_set<std::string>> m_mapKeys;
 };
 }  // namespace YAML
 
